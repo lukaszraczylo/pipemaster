@@ -72,7 +72,7 @@ homebrew_casks:
       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     directory: Casks
     homepage: https://pipemaster.raczylo.com
-    description: "Convert CI/CD pipelines between nine providers, with a loss report for every feature"
+    description: "Convert CI/CD pipelines between nine providers with a loss report"
     license: MIT
     # Homebrew rejects a postflight block (Cask/InstallSteps); install_steps writes postflight_steps.
     hooks:
