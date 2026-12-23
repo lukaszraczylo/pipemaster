@@ -120,6 +120,12 @@ The website lives in `docs/index.html` and reads `docs/data/`. `go test ./intern
 
 [Dagger](https://dagger.io) takes a different approach: it defines pipelines as code.
 
+## Telemetry
+
+Each pipemaster command sends one anonymous adoption ping: project name, version and timestamp. It has a 2-second timeout and cannot block the command. The `version` command, an unknown command and the help flags send no ping.
+
+To opt out, set `DO_NOT_TRACK=1`, `OSS_TELEMETRY_DISABLED=1` or `PIPEMASTER_DISABLE_TELEMETRY=1`. See [oss-telemetry](https://github.com/lukaszraczylo/oss-telemetry#disabling-telemetry) for the wire format and source.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

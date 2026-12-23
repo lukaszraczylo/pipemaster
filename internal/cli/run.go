@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"runtime/debug"
+	"slices"
 )
 
 const devVersion = "dev"
@@ -64,6 +65,12 @@ var commands = map[string]command{
 // Run executes the CLI and returns the process exit code. Write errors on
 // the std streams are ignored: there is no better channel to report them.
 func Run(args []string, stdout, stderr io.Writer) int {
+	return RunWithPing(args, stdout, stderr, nil)
+}
+
+// RunWithPing is Run that also calls ping once with the build version before a command runs.
+// It skips the ping for no command, version, an unknown command and a help flag.
+func RunWithPing(args []string, stdout, stderr io.Writer, ping func(version string)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, usageText)
 		return exitUsage
@@ -73,8 +80,15 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return exitOK
 	}
 	if c, ok := commands[args[0]]; ok {
+		if ping != nil && !wantsHelp(args[1:]) {
+			ping(buildVersion())
+		}
 		return c(args[1:], stdout, stderr)
 	}
 	_, _ = fmt.Fprintf(stderr, "unknown command %q\n%s", args[0], usageText)
 	return exitUsage
+}
+
+func wantsHelp(args []string) bool {
+	return slices.ContainsFunc(args, func(a string) bool { return a == "-h" || a == "-help" || a == "--help" })
 }
